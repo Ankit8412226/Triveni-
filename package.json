@@ -1,0 +1,38 @@
+{
+  "name": "apna-mart",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Apna Mart by Triveni Enterprises - grocery ordering and delivery platform",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev:db": "npm run dev:db -w @apna-mart/backend",
+    "dev:backend": "npm run dev -w @apna-mart/backend",
+    "dev:worker": "npm run dev:worker -w @apna-mart/backend",
+    "dev:admin": "npm run dev -w @apna-mart/admin-web",
+    "dev:customer": "npm run start -w @apna-mart/customer-app",
+    "dev:delivery": "npm run start -w @apna-mart/delivery-app",
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "build": "npm run build -w @apna-mart/backend && npm run build -w @apna-mart/admin-web",
+    "setup": "npm run setup -w @apna-mart/backend",
+    "assets": "npm run assets -w @apna-mart/backend",
+    "test:e2e": "npm run test:e2e -w @apna-mart/admin-web"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "eslint": "^9.39.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.77.0"
+  },
+  "overrides": {
+    "react": "19.2.3",
+    "react-dom": "19.2.3"
+  }
+}
