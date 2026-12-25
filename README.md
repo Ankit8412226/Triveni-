@@ -5,6 +5,12 @@ Grocery ordering for one local store: customer app, delivery app, admin panel an
 
 **Status:** the backend, images and admin panel are complete and ready for review. Both mobile apps have not been started. See `docs/TASKS.md`.
 
+## Public website
+
+`npm run dev:website` shows a preview at http://localhost:4000. Products, prices, banners, store hours and delivery charges come live from the backend; without it the site falls back to fixed content. Fill the business details in `apps/website/site.config.json`, then `npm run build:website` writes the finished site to `apps/website/dist`, ready for any static host. Set `apiUrl` there to the live backend, and `WEBSITE_URL` in the backend to the website address. `npm run test:e2e -w @apna-mart/website` tests it in Chrome. It refuses to build while required details are missing.
+
+Links for Play Console: privacy policy `/privacy/`, account deletion `/delete-account/`.
+
 ## Run the backend and admin panel
 Needs Node.js 22.12 or newer. No Docker or MongoDB install is needed.
 
@@ -37,6 +43,7 @@ The admin's email and temporary password are `INITIAL_ADMIN_EMAIL` and `INITIAL_
 | Path | Contents |
 |---|---|
 | `apps/backend` | Node.js + Express API and notification worker |
+| `apps/website` | Public website with contact and policy pages |
 | `apps/admin-web` | Next.js admin panel |
 | `packages/shared-types`, `shared-utils`, `validation`, `api-client` | Types, order rules, money, forms and API client shared by every app |
 | `assets/` | Logos, app icons, splash, banners, category and product images. Open `assets/preview.html` |

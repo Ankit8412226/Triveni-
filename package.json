@@ -23,7 +23,9 @@
     "build": "npm run build -w @apna-mart/backend && npm run build -w @apna-mart/admin-web",
     "setup": "npm run setup -w @apna-mart/backend",
     "assets": "npm run assets -w @apna-mart/backend",
-    "test:e2e": "npm run test:e2e -w @apna-mart/admin-web"
+    "test:e2e": "npm run test:e2e -w @apna-mart/admin-web",
+    "dev:website": "npm run dev -w @apna-mart/website",
+    "build:website": "npm run build -w @apna-mart/website"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",

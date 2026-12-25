@@ -80,6 +80,10 @@ describe('admin cookies and CSRF', () => {
     const patch = () => agent.patch('/api/v1/admin/settings').send({ storeName: 'Apna Mart' });
     expect((await patch().expect(403)).body.code).toBe('CSRF_BLOCKED');
     await patch().set('X-Apna-Client', 'admin-web').set('Origin', 'https://evil.example').expect(403);
+    await patch().set('X-Apna-Client', 'admin-web').set('Origin', 'http://localhost:4000').expect(403);
+    const website = await request(app).get('/api/v1/products').set('Origin', 'http://localhost:4000').expect(200);
+    expect(website.headers['access-control-allow-origin']).toBe('http://localhost:4000');
+    expect(website.headers['access-control-allow-credentials']).toBeUndefined();
     await patch().set('X-Apna-Client', 'admin-web').set('Origin', 'http://localhost:3000').expect(200);
     await agent.post('/api/v1/auth/refresh').set('X-Apna-Client', 'admin-web').send({}).expect(200);
     await agent.post('/api/v1/auth/logout').set('X-Apna-Client', 'admin-web').send({}).expect(200);

@@ -21,5 +21,6 @@ To refuse an order use **Reject** and give a reason; the customer sees it. If a 
 - A price change affects new orders only.
 - A customer who asks to cancel an accepted order appears under **Orders > Cancellation requests**.
 - **Forgotten customer password:** Customers > open the customer > Reset password. Call them back on their number first, so you know it is really them.
+- **Account deletion by phone or email:** call the customer back on their number, then Customers > open the customer > Deletion request. After that, Erase personal data appears.
 - Offers go only to customers who agreed to receive them.
 - **Accept orders** in Store settings stops new orders at once.

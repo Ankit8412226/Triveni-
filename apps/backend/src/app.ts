@@ -52,7 +52,9 @@ export function createApp() {
     serializers: { req: (r) => ({ id: r.id, method: r.method, path: String(r.url).split('?')[0] }), res: (r) => ({ statusCode: r.statusCode }) },
   }));
   app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
-  app.use(cors({ origin: [...allowedOrigins], credentials: true, maxAge: 600 }));
+  // The public website may only read, and never with a login. It is not a trusted origin for the admin session.
+  const website = new URL(env.WEBSITE_URL).origin;
+  app.use(cors((req, done) => { done(null, req.headers.origin === website && !allowedOrigins.has(website) ? { origin: website, methods: ['GET'], maxAge: 600 } : { origin: [...allowedOrigins], credentials: true, maxAge: 600 }); }));
   app.use(compression());
 
   app.get('/health', (_req, res) => {

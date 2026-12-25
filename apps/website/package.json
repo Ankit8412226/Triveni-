@@ -1,0 +1,26 @@
+{
+  "name": "@apna-mart/website",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node build.mjs && node serve.mjs",
+    "build": "node build.mjs --publish",
+    "test": "node check.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "test:e2e": "npm run build -w @apna-mart/backend && node e2e.mjs"
+  },
+  "devDependencies": {
+    "@fontsource/kalam": "^5.3.1",
+    "@fontsource/poppins": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "mongodb": "^7.10.1",
+    "mongodb-memory-server": "^12.1.0",
+    "playwright-core": "^1.66.1",
+    "sharp": "^0.35.6"
+  },
+  "dependencies": {
+    "@apna-mart/shared-types": "*",
+    "@apna-mart/shared-utils": "*"
+  }
+}

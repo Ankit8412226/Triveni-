@@ -21,6 +21,7 @@ const schema = z.object({
   EXPO_ACCESS_TOKEN: optional,
   RUN_WORKER_IN_PROCESS: flag('false'),
   ADMIN_WEB_URL: z.preprocess(blank, z.url().default('http://localhost:3000')),
+  WEBSITE_URL: z.preprocess(blank, z.url().default('http://localhost:4000')),
   CORS_ALLOWED_ORIGINS: z.string().default('').transform((v) => v.split(',').map((s) => s.trim()).filter(Boolean)),
   TRUST_PROXY: z.coerce.number().int().min(0).default(0),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),

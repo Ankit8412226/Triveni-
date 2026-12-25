@@ -65,6 +65,10 @@ describe('customers', () => {
   it('erases personal data only on request, keeping order records', async () => {
     await admin.api('delete', `/admin/customers/${buyer.id}`).expect(409);
     await buyer.api('post', '/users/me/deletion-request').expect(200);
+    await buyer.api('delete', '/users/me/deletion-request').expect(200);
+    await admin.api('delete', `/admin/customers/${buyer.id}`).expect(409);
+    await buyer.api('post', `/admin/customers/${buyer.id}/deletion-request`).expect(403);
+    await admin.api('post', `/admin/customers/${buyer.id}/deletion-request`).expect(200);
     await admin.api('delete', `/admin/customers/${buyer.id}`).expect(200);
     await buyer.api('get', '/auth/me').expect(401);
     expect(await AddressModel.countDocuments({ userId: buyer.id })).toBe(0);

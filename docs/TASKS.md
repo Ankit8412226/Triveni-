@@ -6,7 +6,8 @@
 - [x] Phase 4: delivery, notifications, worker (backend)
 - [x] Images: logos, app icons, splash, 5 banners, 13 categories, 117 products
 - [x] Phase 5: admin web panel, tested end to end in Chrome
-- [ ] **Owner review of the admin panel**
+- [x] Public website (needs business details and a domain before publishing)
+- [ ] **Owner review of the admin panel and website**
 - [ ] Phase 6: customer app
 - [ ] Phase 7: delivery app
 - [ ] Phase 8: Docker, nginx, AWS and store-submission setup and guides

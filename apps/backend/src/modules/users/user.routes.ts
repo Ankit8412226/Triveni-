@@ -56,6 +56,13 @@ export const adminCustomerModule = new ApiModule('/admin/customers', 'Admin: cus
     await audit(user.id, 'RESET_PASSWORD', 'customer', params.id);
     return { temporaryPassword };
   })
+  // For people who ask by phone or email because they no longer have the app.
+  .route('post', '/:id/deletion-request', { summary: 'Record a deletion request made by phone or email', access: 'ADMIN', params: idParams }, async ({ user, params }) => {
+    const u = await findCustomer(params.id);
+    if (u.deletionRequestedAt) return;
+    await UserModel.updateOne({ _id: u._id }, { deletionRequestedAt: new Date() });
+    await audit(user.id, 'RECORD_DELETION_REQUEST', 'customer', params.id);
+  })
   .route('delete', '/:id', { summary: 'Erase personal data after a deletion request', access: 'ADMIN', params: idParams }, async ({ user, params }) => {
     const u = await findCustomer(params.id);
     if (!u.deletionRequestedAt) throw conflict('NO_DELETION_REQUEST', 'This customer has not asked for their account to be deleted');

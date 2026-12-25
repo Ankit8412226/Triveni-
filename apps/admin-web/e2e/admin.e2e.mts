@@ -162,6 +162,7 @@ try {
     await p.goto(`${WEB}/customers`); await p.getByRole('link', { name: 'Ravi Kumar' }).click(); await button('Reset password').click(); await dialog.getByRole('button', { name: 'Reset password' }).click();
     const temporary = await dialog.locator('code').innerText(); await call('POST', '/auth/login', { phone: '9000000003', password: temporary }); await dialog.getByRole('button', { name: 'Close' }).click(); await shot('11-customer');
     await button('Block').click(); await dialog.getByRole('button', { name: 'Block' }).click(); await toast('Customer updated'); await button('Unblock').click(); await dialog.getByRole('button', { name: 'Unblock' }).click(); await button('Block').waitFor();
+    await button('Deletion request').click(); await dialog.getByRole('button', { name: 'Yes, record it' }).click(); await button('Erase personal data').waitFor();
   });
   await step('sends an offer only after confirming', async () => {
     await p.goto(`${WEB}/notifications`); await p.getByLabel('Title').fill('Fresh tomatoes'); await p.getByLabel('Message').fill('Only ₹30 per kg today'); await button('Review and send').click(); await dialog.getByRole('button', { name: 'Send now' }).click(); await toast('Message is on its way'); await p.getByRole('row', { name: /Fresh tomatoes.*1 customers.*Done/ }).waitFor({ timeout: 20_000 }); await shot('12-notifications');
