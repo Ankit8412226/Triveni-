@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { Types, type QueryFilter } from 'mongoose';
-import type { CustomerSummaryDto } from '@apna-mart/shared-types';
+import type { CustomerSummaryDto, OrderStatus } from '@apna-mart/shared-types';
 import { ACTIVE_STATUSES } from '@apna-mart/shared-utils';
 import { customersQuery, idParams, pageQuery, statusBody, updateProfileBody } from '@apna-mart/validation';
 import { inTransaction } from '../../config/db';
@@ -21,20 +21,22 @@ export const userModule = new ApiModule('/users/me', 'Profile')
   .route('post', '/deletion-request', { summary: 'Ask for my account to be deleted', access: 'CUSTOMER' }, async ({ user }) => toUserDto((await UserModel.findByIdAndUpdate(user.id, { deletionRequestedAt: new Date() }, { returnDocument: 'after' }).lean())!))
   .route('delete', '/deletion-request', { summary: 'Withdraw the deletion request', access: 'CUSTOMER' }, async ({ user }) => toUserDto((await UserModel.findByIdAndUpdate(user.id, { $unset: { deletionRequestedAt: 1 } }, { returnDocument: 'after' }).lean())!));
 
-type Stats = { _id: unknown; delivered: number; value: number; active: number };
+type Latest = { _id: unknown; orderNumber: string; status: OrderStatus; createdAt: Date };
+type Stats = { _id: unknown; delivered: number; value: number; active: number; latest: Latest };
 async function summarise(users: (User & { _id: unknown })[]): Promise<CustomerSummaryDto[]> {
   const stats = await OrderModel.aggregate<Stats>([
     { $match: { customerId: { $in: users.map((u) => u._id as Types.ObjectId) } } },
-    { $group: { _id: '$customerId', delivered: { $sum: { $cond: [{ $eq: ['$status', 'DELIVERED'] }, 1, 0] } }, value: { $sum: { $cond: [{ $eq: ['$status', 'DELIVERED'] }, '$totalAmountInPaise', 0] } }, active: { $sum: { $cond: [{ $in: ['$status', ACTIVE_STATUSES] }, 1, 0] } } } },
+    { $sort: { createdAt: -1 } },
+    { $group: { _id: '$customerId', latest: { $first: { _id: '$_id', orderNumber: '$orderNumber', status: '$status', createdAt: '$createdAt' } }, delivered: { $sum: { $cond: [{ $eq: ['$status', 'DELIVERED'] }, 1, 0] } }, value: { $sum: { $cond: [{ $eq: ['$status', 'DELIVERED'] }, '$totalAmountInPaise', 0] } }, active: { $sum: { $cond: [{ $in: ['$status', ACTIVE_STATUSES] }, 1, 0] } } } },
   ]);
   const byId = new Map(stats.map((s) => [String(s._id), s]));
-  return users.map((u) => { const s = byId.get(String(u._id)); return { ...toUserDto(u), deliveredOrders: s?.delivered ?? 0, deliveredValueInPaise: s?.value ?? 0, activeOrders: s?.active ?? 0 }; });
+  return users.map((u) => { const s = byId.get(String(u._id)); return { ...toUserDto(u), deliveredOrders: s?.delivered ?? 0, deliveredValueInPaise: s?.value ?? 0, activeOrders: s?.active ?? 0, latestOrder: s && { id: String(s.latest._id), orderNumber: s.latest.orderNumber, status: s.latest.status, createdAt: s.latest.createdAt.toISOString() } }; });
 }
 const findCustomer = async (id: string) => { const u = await UserModel.findOne({ _id: id, role: 'CUSTOMER', deletedAt: null }).lean(); if (!u) throw notFound('Customer'); return u; };
 
 export const adminCustomerModule = new ApiModule('/admin/customers', 'Admin: customers')
   .route('get', '', { summary: 'Search customers', access: 'ADMIN', query: customersQuery }, async ({ query }) => {
-    const filter: QueryFilter<User> = { role: 'CUSTOMER', deletedAt: null, ...(query.isActive !== undefined && { isActive: query.isActive }), ...(query.q && { $or: [{ name: contains(query.q) }, { phone: contains(query.q) }] }) };
+    const filter: QueryFilter<User> = { role: 'CUSTOMER', deletedAt: null, ...(query.isActive !== undefined && { isActive: query.isActive }), ...(query.hasActiveOrder && { _id: { $in: await OrderModel.distinct('customerId', { status: { $in: ACTIVE_STATUSES } }) } }), ...(query.q && { $or: [{ name: contains(query.q) }, { phone: contains(query.q) }] }) };
     const [rows, total] = await Promise.all([UserModel.find(filter).sort({ deletionRequestedAt: -1, createdAt: -1 }).skip(skipOf(query)).limit(query.limit).lean(), UserModel.countDocuments(filter)]);
     return new Page(await summarise(rows), total, query);
   })

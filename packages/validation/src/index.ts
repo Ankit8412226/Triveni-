@@ -105,7 +105,7 @@ export const createRiderBody = z.object({ name: text(80, 'Name'), phone, passwor
 export const updateRiderBody = z.object({ name: text(80, 'Name'), phone, password, isActive: z.boolean() }).partial();
 
 // Admin
-export const customersQuery = pageQuery.extend({ q: z.string().trim().max(80).optional(), isActive: queryBool.optional() });
+export const customersQuery = pageQuery.extend({ hasActiveOrder: queryBool.optional(), q: z.string().trim().max(80).optional(), isActive: queryBool.optional() });
 export const sendNotificationBody = z.object({
   audience: z.enum(['ALL_OPTED_IN', 'CUSTOMER']), customerId: objectId.optional(), title: text(60, 'Title'), body: text(180, 'Message'),
   imageKey: z.string().max(300).optional(), linkType: z.enum(BANNER_LINK_TYPES).default('NONE'), linkId: objectId.optional(),

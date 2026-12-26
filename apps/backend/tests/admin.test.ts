@@ -60,6 +60,10 @@ describe('customers', () => {
     const r = (await admin.api('get', `/admin/customers/${buyer.id}`).expect(200)).body.data;
     expect(r).toMatchObject({ deliveredOrders: 1, deliveredValueInPaise: 12000, activeOrders: 0 });
     expect(r.addresses).toHaveLength(1);
+    expect(r.latestOrder).toMatchObject({ orderNumber: expect.any(String), status: expect.any(String) });
+    const ordering = (await admin.api('get', '/admin/customers?hasActiveOrder=true&limit=100')).body.data as { id: string; activeOrders: number }[];
+    expect(ordering.some((c) => c.id === buyer.id)).toBe(false);
+    expect(ordering.every((c) => c.activeOrders > 0)).toBe(true);
     expect((await admin.api('get', `/admin/customers?q=${buyer.phone}`)).body.pagination.total).toBe(1);
   });
   it('erases personal data only on request, keeping order records', async () => {

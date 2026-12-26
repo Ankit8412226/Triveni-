@@ -48,3 +48,13 @@ The admin's email and temporary password are `INITIAL_ADMIN_EMAIL` and `INITIAL_
 | `packages/shared-types`, `shared-utils`, `validation`, `api-client` | Types, order rules, money, forms and API client shared by every app |
 | `assets/` | Logos, app icons, splash, banners, category and product images. Open `assets/preview.html` |
 | `docs/` | Requirements, architecture, database, API, order lifecycle, tasks |
+
+## Delivery app
+
+1. Start the database, backend and admin panel, then create the delivery person under **Delivery** in the admin panel.
+2. `npm run dev:delivery`, then press `w` for a browser, or scan the code with a phone on the same Wi-Fi. The app finds the backend on this computer by itself.
+3. Log in with the number and password you gave the delivery person.
+
+Expo Go on Android cannot receive push notifications. For those, set `EXPO_PUBLIC_EAS_PROJECT_ID` (from `eas init`) and make a build: `cd apps/delivery-app && eas build --profile preview --platform android`. Real builds also need `EXPO_PUBLIC_API_URL` set to the live https address, in the EAS environment.
+
+`npm run test:e2e:delivery` drives the whole delivery flow in Chrome against a temporary database.

@@ -12,7 +12,8 @@
 1. Keep the panel open. A new order rings and shows a number beside **Orders**. Click anywhere on the page once after opening it, because browsers block sound until you do.
 2. Open the order. Mobile numbers are not verified, so call if anything looks doubtful.
 3. **Accept**, then **Start preparing**, **Mark ready** and **Send for delivery**.
-4. The delivery person takes over. You see when it is delivered and the cash collected.
+4. The delivery person takes over. **Delivery > Live board** shows every order as ready to send, to pick up, on the way, failed or delivered today, with the customer, the time and the cash. It updates every ten seconds.
+5. **Customers** shows each customer's latest order and its status. Choose **Order in progress** to see only people waiting for something, and open a customer to follow the order step by step.
 
 To refuse an order use **Reject** and give a reason; the customer sees it. If a delivery fails, open the order and choose **Retry delivery** or **Cancel order**.
 

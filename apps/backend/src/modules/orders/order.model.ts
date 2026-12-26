@@ -62,7 +62,7 @@ export async function toOrderDto(o: WithId<Order>, request?: WithId<InferSchemaT
     deliveryAddress: pickAddress(o.deliveryAddress), subtotalInPaise: o.subtotalInPaise, deliveryChargeInPaise: o.deliveryChargeInPaise, totalAmountInPaise: o.totalAmountInPaise,
     paymentMethod: o.paymentMethod, paymentStatus: o.paymentStatus, status: o.status, deliveryPersonId: o.deliveryPersonId ? String(o.deliveryPersonId) : undefined,
     customerInstructions: o.customerInstructions ?? undefined, deliveryNote: o.deliveryNote ?? undefined, cancellationReason: o.cancellationReason ?? undefined, rejectionReason: o.rejectionReason ?? undefined, failureReason: o.failureReason ?? undefined,
-    assignedAt: iso(o.assignedAt), deliveredAt: iso(o.deliveredAt), collectedAt: iso(o.collectedAt), collectedAmountInPaise: o.collectedAmountInPaise ?? undefined,
+    assignedAt: iso(o.assignedAt), pickedUpAt: iso(o.pickedUpAt), failedAt: iso(o.failedAt), deliveredAt: iso(o.deliveredAt), collectedAt: iso(o.collectedAt), collectedAmountInPaise: o.collectedAmountInPaise ?? undefined,
     estimatedDeliveryMinutes: o.estimatedDeliveryMinutes ?? undefined, cancellationRequest, createdAt: iso(o.createdAt)!, updatedAt: iso(o.updatedAt)!,
   };
 }

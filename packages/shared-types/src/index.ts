@@ -84,7 +84,7 @@ export interface OrderDto {
   deliveryAddress: AddressFields; subtotalInPaise: number; deliveryChargeInPaise: number; totalAmountInPaise: number;
   paymentMethod: PaymentMethod; paymentStatus: PaymentStatus; status: OrderStatus; deliveryPersonId?: string;
   customerInstructions?: string; deliveryNote?: string; cancellationReason?: string; rejectionReason?: string;
-  failureReason?: string; assignedAt?: string; deliveredAt?: string; collectedAt?: string; collectedAmountInPaise?: number;
+  failureReason?: string; assignedAt?: string; pickedUpAt?: string; failedAt?: string; deliveredAt?: string; collectedAt?: string; collectedAmountInPaise?: number;
   estimatedDeliveryMinutes?: number; cancellationRequest?: CancellationRequestDto; createdAt: string; updatedAt: string;
 }
 export interface TimelineEntryDto {
@@ -118,7 +118,10 @@ export interface DashboardSummaryDto {
 export interface TrendPoint { date: string; orders: number; salesInPaise: number }
 export interface PopularProductDto { productId: string; name: string; quantity: number; revenueInPaise: number }
 
-export interface CustomerSummaryDto extends UserDto { deliveredOrders: number; deliveredValueInPaise: number; activeOrders: number }
+export interface CustomerSummaryDto extends UserDto {
+  deliveredOrders: number; deliveredValueInPaise: number; activeOrders: number;
+  latestOrder?: { id: string; orderNumber: string; status: OrderStatus; createdAt: string };
+}
 export interface DeliveryDashboardDto {
   assignedToday: number; pendingPickups: number; activeDeliveries: number; completedToday: number;
   failedToday: number; codTodayInPaise: number;

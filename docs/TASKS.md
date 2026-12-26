@@ -9,7 +9,7 @@
 - [x] Public website (needs business details and a domain before publishing)
 - [ ] **Owner review of the admin panel and website**
 - [ ] Phase 6: customer app
-- [ ] Phase 7: delivery app
+- [x] Phase 7: delivery app (checked in a browser and as an Android bundle; still to check on a real phone: push, dialler, keychain)
 - [ ] Phase 8: Docker, nginx, AWS and store-submission setup and guides
 
 ## Not yet tested against the real service

@@ -7,6 +7,7 @@ import { useState } from 'react';
 import type { OrderDto, PublicSettingsDto, TimelineEntryDto } from '@apna-mart/shared-types';
 import { CLOSED_STATUSES, ORDER_STATUS_LABELS, formatDateTime, formatPaise, formatUnit } from '@apna-mart/shared-utils';
 import { ORDER_KEYS, OrderActions } from '@/components/order-actions';
+import { OrderTracker } from '@/components/order-tracker';
 import { Button, Field, Textarea } from '@/components/ui/controls';
 import { Card, Loaded, PaymentBadge, StatusBadge, Thumb } from '@/components/ui/display';
 import { api, download } from '@/lib/api';
@@ -60,6 +61,7 @@ export default function OrderPage() {
             <Button variant="outline" onClick={() => window.print()}><Printer />Print</Button><Button variant="outline" loading={receipt.isPending} onClick={() => receipt.mutate(o.orderNumber)}>{!receipt.isPending && <Download />}Receipt</Button>
           </div>
           <OrderActions order={o} />
+          {!['CANCELLED', 'REJECTED'].includes(o.status) && <Card><OrderTracker order={o} /></Card>}
           <CancelRequest order={o} />
           {(o.rejectionReason ?? o.cancellationReason ?? o.failureReason) && <Card className="border-red-200 bg-red-50 text-sm"><span className="font-semibold">{ORDER_STATUS_LABELS[o.status]}: </span>{o.rejectionReason ?? o.cancellationReason ?? o.failureReason}</Card>}
           <div className="grid items-start gap-4 lg:grid-cols-3">

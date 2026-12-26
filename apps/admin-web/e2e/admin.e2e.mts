@@ -151,7 +151,9 @@ try {
     const o = await order(); await goto(o.id); for (const x of ['Accept', 'Start preparing', 'Mark ready', 'Send for delivery']) await button(x).click();
     await toast('Sent to the delivery person'); await call('PATCH', `/delivery/orders/${o.id}/pickup`, {}, rider); await call('PATCH', `/delivery/orders/${o.id}/failed`, { reason: 'Nobody at home' }, rider);
     await p.reload(); await p.getByText('Nobody at home').first().waitFor(); await button('Retry delivery').click(); await toast('Sent out again');
-    await p.goto(`${WEB}/delivery`); await p.getByRole('link', { name: o.orderNumber }).waitFor(); await shot('10-delivery');
+    await p.goto(`${WEB}/delivery`); await p.getByRole('region', { name: 'To pick up' }).getByRole('link', { name: o.orderNumber }).waitFor(); await p.getByRole('region', { name: 'Delivered today' }).getByText('Cash collected').waitFor(); await p.getByText('1 to pick up').waitFor(); await shot('10-delivery');
+    await call('PATCH', `/delivery/orders/${o.id}/pickup`, {}, rider); await p.getByRole('region', { name: 'On the way' }).getByRole('link', { name: o.orderNumber }).waitFor({ timeout: 15_000 });
+    await p.goto(`${WEB}/customers?ordering=true`); await p.getByRole('row', { name: /Ravi Kumar.*Out for delivery/ }).waitFor(); await shot('10-customers'); await p.goto(`${WEB}/delivery`);
     await p.getByRole('button', { name: 'Cash collected' }).click(); await p.getByRole('cell', { name: 'Total' }).waitFor();
   });
   await step('filters and exports orders', async () => {
@@ -160,7 +162,7 @@ try {
   });
   await step('resets a customer password and blocks the account', async () => {
     await p.goto(`${WEB}/customers`); await p.getByRole('link', { name: 'Ravi Kumar' }).click(); await button('Reset password').click(); await dialog.getByRole('button', { name: 'Reset password' }).click();
-    const temporary = await dialog.locator('code').innerText(); await call('POST', '/auth/login', { phone: '9000000003', password: temporary }); await dialog.getByRole('button', { name: 'Close' }).click(); await shot('11-customer');
+    const temporary = await dialog.locator('code').innerText(); await call('POST', '/auth/login', { phone: '9000000003', password: temporary }); await dialog.getByRole('button', { name: 'Close' }).click(); await p.getByRole('list', { name: 'Order progress: Out for delivery' }).waitFor(); await shot('11-customer');
     await button('Block').click(); await dialog.getByRole('button', { name: 'Block' }).click(); await toast('Customer updated'); await button('Unblock').click(); await dialog.getByRole('button', { name: 'Unblock' }).click(); await button('Block').waitFor();
     await button('Deletion request').click(); await dialog.getByRole('button', { name: 'Yes, record it' }).click(); await button('Erase personal data').waitFor();
   });
