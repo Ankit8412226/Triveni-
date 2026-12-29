@@ -26,7 +26,8 @@
     "test:e2e": "npm run test:e2e -w @apna-mart/admin-web",
     "dev:website": "npm run dev -w @apna-mart/website",
     "build:website": "npm run build -w @apna-mart/website",
-    "test:e2e:delivery": "npm run test:e2e -w @apna-mart/delivery-app"
+    "test:e2e:delivery": "npm run test:e2e -w @apna-mart/delivery-app",
+    "test:e2e:customer": "npm run test:e2e -w @apna-mart/customer-app"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",

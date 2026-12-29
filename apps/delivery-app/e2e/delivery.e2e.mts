@@ -98,7 +98,7 @@ try {
   let a!: Placed, b!: Placed;
   await step('shows a new delivery without a refresh', async () => {
     await text('Mohan Lal').click(); // browsers stay silent until the page has been touched once
-    a = await newDelivery(); await p.getByText('A new order is waiting for pickup.').waitFor({ timeout: 20_000 }); await shot('03-new-order'); await p.waitForTimeout(300); assert.ok(await ringing(), 'The ringtone should be playing'); await button('OK').click(); assert.equal(await ringing(), false);
+    a = await newDelivery(); await p.getByText('A new order is waiting for pickup.').waitFor({ timeout: 20_000 }); await shot('03-new-order'); for (let i = 0; !(await ringing()); i++) { assert.ok(i < 50, 'The ringtone should be playing'); await p.waitForTimeout(100); } await button('OK').click(); assert.equal(await ringing(), false);
     await button('To pick up: 1').waitFor(); await button(/^Alerts, \d/).waitFor({ timeout: 20_000 }); await shot('04-home');
   });
   await step('picks up after confirming, with all order details shown', async () => {

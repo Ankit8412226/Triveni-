@@ -16,7 +16,7 @@ export async function enablePush(): Promise<boolean> {
   if (!available || !Device.isDevice) return true;
   const N = await load();
   N.setNotificationHandler({ handleNotification: () => Promise.resolve({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false }) });
-  if (Platform.OS === 'android') await N.setNotificationChannelAsync('deliveries', { name: 'Deliveries', importance: N.AndroidImportance.MAX, vibrationPattern: [0, 400, 200, 400], sound: 'default' });
+  if (Platform.OS === 'android') await N.setNotificationChannelAsync('default', { name: 'Deliveries', importance: N.AndroidImportance.MAX, vibrationPattern: [0, 400, 200, 400], sound: 'default' });
   const now = await N.getPermissionsAsync();
   if (!(now.granted || (now.canAskAgain && (await N.requestPermissionsAsync()).granted))) return false;
   const projectId = Constants.expoConfig?.extra?.eas?.projectId as string | undefined;

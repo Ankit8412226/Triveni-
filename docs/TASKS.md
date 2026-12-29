@@ -8,7 +8,7 @@
 - [x] Phase 5: admin web panel, tested end to end in Chrome
 - [x] Public website (needs business details and a domain before publishing)
 - [ ] **Owner review of the admin panel and website**
-- [ ] Phase 6: customer app
+- [x] Phase 6: customer app (checked in a browser and as an Android bundle; still to check on a real phone: push, dialler, WhatsApp, keychain)
 - [x] Phase 7: delivery app (checked in a browser and as an Android bundle; still to check on a real phone: push, dialler, keychain)
 - [ ] Phase 8: Docker, nginx, AWS and store-submission setup and guides
 

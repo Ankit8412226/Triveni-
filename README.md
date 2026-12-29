@@ -3,7 +3,7 @@
 
 Grocery ordering for one local store: customer app, delivery app, admin panel and a shared backend.
 
-**Status:** the backend, images and admin panel are complete and ready for review. Both mobile apps have not been started. See `docs/TASKS.md`.
+**Status:** the backend, admin panel, website, customer app and delivery app are built and tested in Chrome. Still to do: real phones, push, AWS and the store release. See `docs/TASKS.md`.
 
 ## Public website
 
@@ -58,3 +58,17 @@ The admin's email and temporary password are `INITIAL_ADMIN_EMAIL` and `INITIAL_
 Expo Go on Android cannot receive push notifications. For those, set `EXPO_PUBLIC_EAS_PROJECT_ID` (from `eas init`) and make a build: `cd apps/delivery-app && eas build --profile preview --platform android`. Real builds also need `EXPO_PUBLIC_API_URL` set to the live https address, in the EAS environment.
 
 `npm run test:e2e:delivery` drives the whole delivery flow in Chrome against a temporary database.
+
+## Customer app
+
+1. Start the database and backend. Add categories and products in the admin panel: the app shows only what is there.
+2. `npm run dev:customer`, then press `w` for a browser, or scan the code with a phone on the same Wi-Fi.
+3. Look around without an account; the app asks for one at checkout.
+
+To run it beside the delivery app, give it another port: `cd apps/customer-app && npx expo start --port 8082`.
+
+The home shelves come from the product settings: **Featured**, **Popular**, and **Daily essentials**, which holds the products that are neither, in display order.
+
+Phone builds and push work as for the delivery app, with their own Expo project: `cd apps/customer-app && eas init`, then `eas build --profile preview --platform android` for an APK, or `--profile production` for the Play Store file.
+
+`npm run test:e2e:customer` drives the whole shop in Chrome against a temporary database: guest cart, account, address, price change, lost reply, order tracking, cancelling, reordering, offline and logout.
