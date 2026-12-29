@@ -71,4 +71,4 @@ The home shelves come from the product settings: **Featured**, **Popular**, and 
 
 Phone builds and push work as for the delivery app, with their own Expo project: `cd apps/customer-app && eas init`, then `eas build --profile preview --platform android` for an APK, or `--profile production` for the Play Store file.
 
-`npm run test:e2e:customer` drives the whole shop in Chrome against a temporary database: guest cart, account, address, price change, lost reply, order tracking, cancelling, reordering, offline and logout.
+`npm run test:e2e:customer` drives the whole shop in Chrome against a temporary database: guest cart, account, address, price change, lost reply, order tracking, cancelling, reordering, coupons, in-app alerts, offline and logout.

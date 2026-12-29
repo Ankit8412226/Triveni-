@@ -1,7 +1,7 @@
 'use client';
 import * as D from '@radix-ui/react-dialog';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Bell, BellRing, Bike, ChevronRight, ClipboardList, Image as ImageIcon, KeyRound, LayoutDashboard, LogOut, Menu, Megaphone, Package, Settings, Tags, Users, Volume2, VolumeX, X } from 'lucide-react';
+import { Bell, BellRing, Bike, ChevronRight, ClipboardList, Image as ImageIcon, KeyRound, LayoutDashboard, LogOut, Menu, Megaphone, Package, Settings, Tags, TicketPercent, Users, Volume2, VolumeX, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
@@ -16,7 +16,7 @@ import { Empty, ErrorState, Skeleton } from './ui/display';
 
 const NAV = [
   { href: '/', label: 'Dashboard', icon: LayoutDashboard }, { href: '/orders', label: 'Orders', icon: ClipboardList }, { href: '/products', label: 'Products', icon: Package },
-  { href: '/categories', label: 'Categories', icon: Tags }, { href: '/banners', label: 'Banners', icon: ImageIcon }, { href: '/customers', label: 'Customers', icon: Users },
+  { href: '/categories', label: 'Categories', icon: Tags }, { href: '/banners', label: 'Banners', icon: ImageIcon }, { href: '/coupons', label: 'Coupons', icon: TicketPercent }, { href: '/customers', label: 'Customers', icon: Users },
   { href: '/delivery', label: 'Delivery', icon: Bike }, { href: '/notifications', label: 'Notifications', icon: Megaphone }, { href: '/settings', label: 'Store settings', icon: Settings },
 ];
 const isAt = (path: string, href: string) => (href === '/' ? path === '/' : path.startsWith(href));

@@ -16,7 +16,7 @@ export default function Placed() {
   useEffect(() => { const t = setTimeout(() => { enablePush(true).catch((e: unknown) => console.warn('Push setup failed', e)); }, 1_500); return () => clearTimeout(t); }, []);
   if (!o) return <View className="flex-1 justify-center">{q.isError ? <Failed error={q.error} retry={() => void q.refetch()} /> : <Loading />}</View>;
   return (
-    <View className="flex-1" style={{ paddingTop: top }}>
+    <View className="flex-1"><View className="bg-dark" style={{ height: top }} />
       <Page footer={<><Button title="View order" onPress={() => router.replace(`/order/${o.id}`)} /><Button kind="outline" title="Continue shopping" onPress={() => router.dismissTo('/')} /></>}>
         <View className="items-center pt-10"><Animated.View entering={ZoomIn.springify().damping(12)} style={{ width: 104, height: 104, borderRadius: 52, backgroundColor: C.primary, alignItems: 'center', justifyContent: 'center' }}><Check color="#fff" size={56} strokeWidth={3} /></Animated.View></View>
         <Animated.View entering={FadeInUp.delay(200)}><T w="bold" accessibilityRole="header" className="text-center text-2xl">Order placed</T><T className="text-center text-muted">The store will accept it shortly. We will keep you posted.</T></Animated.View>
@@ -24,6 +24,7 @@ export default function Placed() {
         <Card className="gap-4">
           <View className="gap-1">{o.items.map((i) => <View key={i.productId} className="flex-row justify-between gap-3"><T className="flex-1 text-sm">{i.quantity} × {i.productName}</T><T className="text-sm">{formatPaise(i.totalPriceInPaise)}</T></View>)}</View>
           <View className="flex-row justify-between border-t border-line pt-3"><T w="semi">{items(o.itemCount)}{o.deliveryChargeInPaise ? `, with ${formatPaise(o.deliveryChargeInPaise)} delivery` : ', free delivery'}</T><T w="bold" className="text-lg">{formatPaise(o.totalAmountInPaise)}</T></View>
+          {o.discountInPaise > 0 && <T w="medium" className="text-primary">You saved {formatPaise(o.discountInPaise)}{o.couponCode ? ` with ${o.couponCode}` : ''}</T>}
           <View className="flex-row gap-3"><Banknote color={C.primary} size={21} /><T className="flex-1">Cash on delivery</T></View>
           <View className="flex-row gap-3"><MapPin color={C.primary} size={21} /><T className="flex-1">{o.deliveryAddress.fullName}{'\n'}{addressLines(o.deliveryAddress)}</T></View>
           {!!o.estimatedDeliveryMinutes && <View className="flex-row gap-3"><Clock color={C.primary} size={21} /><T className="flex-1">Usually arrives in about {minutes(o.estimatedDeliveryMinutes)}</T></View>}

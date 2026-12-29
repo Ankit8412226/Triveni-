@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { ChevronRight, RotateCcw } from 'lucide-react-native';
+import { Bike, ChevronRight, CircleCheck, CircleX, ClipboardList, Megaphone, PackageCheck, RotateCcw } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import type { AddressFields, OrderDto, ReorderResultDto } from '@apna-mart/shared-types';
@@ -14,10 +14,17 @@ export const items = (n: number) => `${n} ${n === 1 ? 'item' : 'items'}`;
 export const addressLines = (a: AddressFields) => [[a.houseNumber, a.street, a.locality, a.village].filter(Boolean).join(', '), a.landmark && `Near ${a.landmark}`, `${a.city}, ${a.state} ${a.pincode}`].filter(Boolean).join('\n');
 export function minutes(n: number) { if (n < 60) return `${n} minutes`; const h = Math.floor(n / 60), m = n % 60; return `${h} ${h === 1 ? 'hour' : 'hours'}${m ? ` ${m} minutes` : ''}`; }
 
-export const Bill = ({ subtotal, delivery, total, label = 'To pay' }: { subtotal: number; delivery: number; total: number; label?: string }) => (
+const ALERTS = { ORDER_ACCEPTED: [CircleCheck, C.primary, '#DCFCE7'], ORDER_PREPARING: [PackageCheck, '#3730A3', '#E0E7FF'], ORDER_OUT_FOR_DELIVERY: [Bike, '#9A3412', '#FFEDD5'], ORDER_DELIVERED: [CircleCheck, C.primary, '#DCFCE7'], ORDER_CANCELLED: [CircleX, '#475569', '#F1F5F9'], ORDER_REJECTED: [CircleX, C.danger, '#FEE2E2'], ORDER_DELIVERY_FAILED: [CircleX, C.danger, '#FEE2E2'] } as const;
+export function AlertIcon({ type }: { type: string }) {
+  const [Icon, color, backgroundColor] = ALERTS[type as keyof typeof ALERTS] ?? (/^(ORDER|CANCEL)/.test(type) ? [ClipboardList, '#1E40AF', '#DBEAFE'] as const : [Megaphone, '#92400E', '#FEF3C7'] as const);
+  return <View className="size-12 items-center justify-center rounded-full" style={{ backgroundColor }}><Icon color={color} size={22} /></View>;
+}
+
+export const Bill = ({ subtotal, delivery, discount = 0, coupon, total, label = 'To pay' }: { subtotal: number; delivery: number; discount?: number; coupon?: string; total: number; label?: string }) => (
   <View className="gap-2">
     <View className="flex-row justify-between"><T className="text-muted">Items</T><T>{formatPaise(subtotal)}</T></View>
     <View className="flex-row justify-between"><T className="text-muted">Delivery</T>{delivery ? <T>{formatPaise(delivery)}</T> : <T w="semi" className="text-primary">Free</T>}</View>
+    {discount > 0 && <View className="flex-row justify-between gap-3"><T className="flex-1 text-primary">Coupon{coupon ? ` ${coupon}` : ''}</T><T w="semi" className="text-primary">- {formatPaise(discount)}</T></View>}
     <View className="flex-row justify-between border-t border-line pt-2"><T w="bold" className="text-lg">{label}</T><T w="bold" className="text-lg">{formatPaise(total)}</T></View>
   </View>
 );

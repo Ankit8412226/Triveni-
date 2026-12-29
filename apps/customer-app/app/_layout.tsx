@@ -12,6 +12,7 @@ import { useEffect } from 'react';
 import { AppState, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ApiError } from '@apna-mart/api-client';
+import { AlertPopup } from '@/alert';
 import { syncCart, useCart } from '@/cart';
 import { linkTo, listenPush } from '@/push';
 import { SessionProvider, useSession } from '@/session';
@@ -37,12 +38,13 @@ function Screens() {
   if (!shown) return null;
   return (
     <View className="flex-1 bg-canvas">
-      <StatusBar style={welcomed ? 'dark' : 'light'} />
+      <StatusBar style="light" />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#F8FAFC' } }}>
-        <Stack.Protected guard={!locked}>{['(tabs)', 'products', 'search', 'product/[id]', 'login', 'checkout', 'placed/[id]', 'order/[id]', 'addresses', 'address', 'notifications', 'info/[page]'].map((name) => <Stack.Screen key={name} name={name} />)}</Stack.Protected>
+        <Stack.Protected guard={!locked}>{['(tabs)', 'products', 'search', 'product/[id]', 'login', 'checkout', 'placed/[id]', 'order/[id]', 'addresses', 'address', 'notifications', 'info/[page]', 'offers'].map((name) => <Stack.Screen key={name} name={name} />)}</Stack.Protected>
         <Stack.Protected guard={locked}><Stack.Screen name="new-password" /></Stack.Protected>
       </Stack>
       <Offline />
+      {signedIn && <AlertPopup />}
       {!welcomed && <Welcome />}
     </View>
   );

@@ -1,6 +1,6 @@
 import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query';
 import { Linking } from 'react-native';
-import type { AddressDto, ApiPage, BannerDto, CategoryDto, NotificationDto, OrderDto, ProductDto, PublicSettingsDto, TimelineEntryDto } from '@apna-mart/shared-types';
+import type { AddressDto, ApiPage, BannerDto, CategoryDto, CouponDto, NotificationDto, OrderDto, ProductDto, PublicSettingsDto, TimelineEntryDto } from '@apna-mart/shared-types';
 import { ACTIVE_STATUSES } from '@apna-mart/shared-utils';
 import { api } from './api';
 import { useCart } from './cart';
@@ -30,6 +30,11 @@ export const useSuggestions = (q: string) => useQuery({ queryKey: ['products', '
 /* The customer's own data: never written to the phone, and dropped at logout. */
 const useMine = () => ({ enabled: useSession().signedIn });
 export const useAddresses = () => useQuery({ queryKey: ['mine', 'addresses'], ...useMine(), queryFn: () => api.get<AddressDto[]>('/addresses') });
+/** Running offers. With an account, without those already used up. `linked` also brings a hidden one that a message pointed to. */
+export function useCoupons(linked?: string) {
+  const { signedIn } = useSession();
+  return useQuery({ queryKey: signedIn ? ['mine', 'coupons', linked] : ['shop', 'coupons', linked], staleTime: MINUTE, queryFn: () => api.get<CouponDto[]>(signedIn ? '/coupons/mine' : '/coupons', { id: linked }) });
+}
 /** The address picked by the customer, or else the default one. */
 export function useAddress() { const list = useAddresses().data, picked = useCart((s) => s.addressId); return list?.find((a) => a.id === picked) ?? list?.find((a) => a.isDefault) ?? list?.[0]; }
 export type OrderFilter = 'active' | 'delivered' | 'cancelled';
@@ -39,6 +44,8 @@ export const useOrder = (id: string) => useQuery({ queryKey: ['mine', 'order', i
 /** Asked again whenever the order itself has changed. */
 export const useTimeline = (o?: OrderDto) => useQuery({ queryKey: ['mine', 'timeline', o?.id, o?.updatedAt], enabled: !!o, placeholderData: keepPreviousData, queryFn: () => api.get<TimelineEntryDto[]>(`/orders/${o!.id}/timeline`) });
 export const useNotifications = () => useInfiniteQuery({ queryKey: ['mine', 'alerts', 'list'], ...useMine(), initialPageParam: 1, queryFn: ({ pageParam }) => api.page<NotificationDto>('/notifications', { page: pageParam, limit: 20 }), getNextPageParam: next });
+/** Null when there are none yet, so the first one still counts as new. */
+export const useNewest = () => useQuery({ queryKey: ['mine', 'newest'], ...useMine(), refetchInterval: LIVE, queryFn: async () => (await api.page<NotificationDto>('/notifications', { limit: 1 })).data[0] ?? null });
 export const useUnread = () => useQuery({ queryKey: ['mine', 'alerts', 'unread'], ...useMine(), refetchInterval: 30_000, queryFn: async () => (await api.get<{ count: number }>('/notifications/unread-count')).count }).data ?? 0;
 
 export const rows = <X,>(d?: InfiniteData<ApiPage<X>>) => d?.pages.flatMap((p) => p.data) ?? [];

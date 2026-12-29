@@ -13,8 +13,11 @@ export type ProductUnit = (typeof PRODUCT_UNITS)[number];
 export const ADDRESS_LABELS = ['HOME', 'WORK', 'OTHER'] as const;
 export type AddressLabel = (typeof ADDRESS_LABELS)[number];
 
-export const BANNER_LINK_TYPES = ['PRODUCT', 'CATEGORY', 'NONE'] as const;
+export const BANNER_LINK_TYPES = ['PRODUCT', 'CATEGORY', 'COUPON', 'NONE'] as const;
 export type BannerLinkType = (typeof BANNER_LINK_TYPES)[number];
+
+export const COUPON_TYPES = ['FLAT', 'PERCENT', 'FREE_DELIVERY'] as const;
+export type CouponType = (typeof COUPON_TYPES)[number];
 
 export const UPLOAD_KINDS = ['products', 'categories', 'banners', 'branding', 'notifications'] as const;
 export type UploadKind = (typeof UPLOAD_KINDS)[number];
@@ -60,6 +63,15 @@ export interface BannerDto {
   linkType: BannerLinkType; linkId?: string; displayOrder: number; isActive: boolean; startDate?: string; endDate?: string;
 }
 
+/** What a customer may know about a coupon. `value` is paise for FLAT, percent for PERCENT and 0 for FREE_DELIVERY; a limit of 0 means none. */
+export interface CouponDto {
+  id: string; code: string; title: string; description?: string; type: CouponType; value: number; maxDiscountInPaise: number;
+  minimumOrderInPaise: number; firstOrderOnly: boolean; perCustomerLimit: number; endDate?: string;
+}
+export interface AdminCouponDto extends CouponDto {
+  totalLimit: number; usedCount: number; discountGivenInPaise: number; isPublic: boolean; isActive: boolean; startDate?: string; createdAt: string;
+}
+
 export interface CartLineDto {
   productId: string; name: string; imageUrl: string; unit: ProductUnit; unitValue: number;
   priceInPaise: number; quantity: number; lineTotalInPaise: number; available: boolean;
@@ -67,7 +79,9 @@ export interface CartLineDto {
 export interface CartDto { items: CartLineDto[]; itemCount: number; subtotalInPaise: number }
 export interface CheckoutIssue { code: string; message: string; productId?: string }
 export interface CheckoutPreviewDto extends CartDto {
-  deliveryChargeInPaise: number; totalAmountInPaise: number; minimumOrderInPaise: number;
+  deliveryChargeInPaise: number; discountInPaise: number; totalAmountInPaise: number; minimumOrderInPaise: number;
+  /** The coupon taken into account, or why the one asked for does not apply. */
+  coupon?: CouponDto; couponError?: string;
   freeDeliveryThresholdInPaise: number; canPlaceOrder: boolean; issues: CheckoutIssue[];
   paymentMethod: PaymentMethod; estimatedDeliveryMinutes?: number;
 }
@@ -81,7 +95,7 @@ export interface CancellationRequestDto {
 }
 export interface OrderDto {
   id: string; orderNumber: string; customerId: string; items: OrderItemDto[]; itemCount: number;
-  deliveryAddress: AddressFields; subtotalInPaise: number; deliveryChargeInPaise: number; totalAmountInPaise: number;
+  deliveryAddress: AddressFields; subtotalInPaise: number; deliveryChargeInPaise: number; discountInPaise: number; couponCode?: string; totalAmountInPaise: number;
   paymentMethod: PaymentMethod; paymentStatus: PaymentStatus; status: OrderStatus; deliveryPersonId?: string;
   customerInstructions?: string; deliveryNote?: string; cancellationReason?: string; rejectionReason?: string;
   failureReason?: string; assignedAt?: string; pickedUpAt?: string; failedAt?: string; deliveredAt?: string; collectedAt?: string; collectedAmountInPaise?: number;

@@ -18,6 +18,7 @@ import { adminBannerModule, bannerModule } from './modules/banners/banner.routes
 import { cartModule } from './modules/cart/cart.routes';
 import { adminCategoryModule, categoryModule } from './modules/categories/category.routes';
 import { checkoutModule } from './modules/checkout/checkout.routes';
+import { adminCouponModule, couponModule } from './modules/coupons/coupon.routes';
 import { dashboardModule } from './modules/dashboard/dashboard.routes';
 import { adminDeliveryModule, deliveryModule } from './modules/delivery/delivery.routes';
 import { adminNotificationModule, notificationModule } from './modules/notifications/notification.routes';
@@ -31,8 +32,8 @@ import { localStorageRouter } from './services/storage/local';
 import { openApiDocument } from './utils/api-module';
 
 const modules = [
-  authModule, userModule, addressModule, categoryModule, productModule, bannerModule, cartModule, checkoutModule, orderModule, deliveryModule, notificationModule, settingsModule,
-  adminProductModule, adminCategoryModule, adminBannerModule, adminOrderModule, adminCustomerModule, adminDeliveryModule, adminNotificationModule, uploadModule, dashboardModule,
+  authModule, userModule, addressModule, categoryModule, productModule, bannerModule, couponModule, cartModule, checkoutModule, orderModule, deliveryModule, notificationModule, settingsModule,
+  adminProductModule, adminCategoryModule, adminBannerModule, adminCouponModule, adminOrderModule, adminCustomerModule, adminDeliveryModule, adminNotificationModule, uploadModule, dashboardModule,
 ];
 
 export function createApp() {

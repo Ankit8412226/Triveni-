@@ -11,7 +11,8 @@ const schema = new Schema({
   // Snapshots: immutable, so later catalog or address edits cannot rewrite history.
   items: { type: [{ _id: false, productId: { type: Schema.Types.ObjectId, required: true }, productName: { type: String, required: true }, productImageKey: { type: String, required: true }, unit: { type: String, enum: PRODUCT_UNITS, required: true }, unitValue: { type: Number, required: true }, quantity: { type: Number, required: true, min: 1 }, unitPriceInPaise: paise, totalPriceInPaise: paise }], immutable: true, required: true },
   deliveryAddress: { type: new Schema(addressFieldsDef, { _id: false }), required: true, immutable: true },
-  subtotalInPaise: { ...paise, immutable: true }, deliveryChargeInPaise: { ...paise, immutable: true }, totalAmountInPaise: { ...paise, immutable: true },
+  subtotalInPaise: { ...paise, immutable: true }, deliveryChargeInPaise: { ...paise, immutable: true },
+  discountInPaise: { ...paise, default: 0, immutable: true }, couponId: { type: Schema.Types.ObjectId, ref: 'Coupon', immutable: true }, couponCode: { type: String, immutable: true }, totalAmountInPaise: { ...paise, immutable: true },
   paymentMethod: { type: String, enum: ['COD'], default: 'COD', required: true },
   paymentStatus: { type: String, enum: ['PENDING', 'COLLECTED'], default: 'PENDING', required: true },
   status: { type: String, enum: ORDER_STATUSES, default: 'PLACED', required: true },
@@ -26,6 +27,7 @@ schema.index({ customerId: 1, createdAt: -1 });
 schema.index({ status: 1, createdAt: -1 });
 schema.index({ createdAt: -1 });
 schema.index({ deliveryPersonId: 1, status: 1 });
+schema.index({ couponId: 1 }, { sparse: true });
 schema.index({ deliveredAt: -1 }, { sparse: true });
 schema.index({ 'items.productImageKey': 1 });
 interface OrderItem {
@@ -59,7 +61,7 @@ export async function toOrderDto(o: WithId<Order>, request?: WithId<InferSchemaT
   return {
     id: String(o._id), orderNumber: o.orderNumber, customerId: String(o.customerId), itemCount: o.items.reduce((n, i) => n + i.quantity, 0),
     items: await Promise.all(o.items.map(async (i) => ({ productId: String(i.productId), productName: i.productName, productImageKey: i.productImageKey, imageUrl: await mediaUrl(i.productImageKey), unit: i.unit, unitValue: i.unitValue, quantity: i.quantity, unitPriceInPaise: i.unitPriceInPaise, totalPriceInPaise: i.totalPriceInPaise }))),
-    deliveryAddress: pickAddress(o.deliveryAddress), subtotalInPaise: o.subtotalInPaise, deliveryChargeInPaise: o.deliveryChargeInPaise, totalAmountInPaise: o.totalAmountInPaise,
+    deliveryAddress: pickAddress(o.deliveryAddress), subtotalInPaise: o.subtotalInPaise, deliveryChargeInPaise: o.deliveryChargeInPaise, discountInPaise: o.discountInPaise ?? 0, couponCode: o.couponCode ?? undefined, totalAmountInPaise: o.totalAmountInPaise,
     paymentMethod: o.paymentMethod, paymentStatus: o.paymentStatus, status: o.status, deliveryPersonId: o.deliveryPersonId ? String(o.deliveryPersonId) : undefined,
     customerInstructions: o.customerInstructions ?? undefined, deliveryNote: o.deliveryNote ?? undefined, cancellationReason: o.cancellationReason ?? undefined, rejectionReason: o.rejectionReason ?? undefined, failureReason: o.failureReason ?? undefined,
     assignedAt: iso(o.assignedAt), pickedUpAt: iso(o.pickedUpAt), failedAt: iso(o.failedAt), deliveredAt: iso(o.deliveredAt), collectedAt: iso(o.collectedAt), collectedAmountInPaise: o.collectedAmountInPaise ?? undefined,

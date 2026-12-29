@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ADDRESS_LABELS, BANNER_LINK_TYPES, ORDER_STATUSES, PRODUCT_UNITS, UPLOAD_KINDS } from '@apna-mart/shared-types';
+import { ADDRESS_LABELS, BANNER_LINK_TYPES, COUPON_TYPES, ORDER_STATUSES, PRODUCT_UNITS, UPLOAD_KINDS } from '@apna-mart/shared-types';
 
 export const MAX_QUANTITY = 99;
 export const MAX_CART_LINES = 100;
@@ -76,14 +76,31 @@ const bannerFields = z.object({
 export const bannerBody = bannerFields.extend({ linkType: z.enum(BANNER_LINK_TYPES).default('NONE'), displayOrder: bannerFields.shape.displayOrder.default(0), isActive: z.boolean().default(true) });
 export const bannerPatch = bannerFields.partial();
 
+// Coupons
+export const couponCode = z.string().trim().toUpperCase().regex(/^[A-Z0-9]{3,20}$/, 'Use 3 to 20 letters and numbers, without spaces');
+export const couponCheckBody = z.object({ code: couponCode });
+export const couponListQuery = z.object({ id: objectId.optional() });
+export const couponBody = z.object({
+  code: couponCode, title: text(60, 'Title'), description: optionalText(200), type: z.enum(COUPON_TYPES), value: z.number().int().min(0).max(10_000_000), maxDiscountInPaise: paise.default(0),
+  minimumOrderInPaise: paise.default(0), firstOrderOnly: z.boolean().default(false), perCustomerLimit: z.number().int().min(0).max(1000).default(1), totalLimit: z.number().int().min(0).max(1_000_000).default(0),
+  isPublic: z.boolean().default(true), isActive: z.boolean().default(true), startDate: z.iso.datetime().nullish(), endDate: z.iso.datetime().nullish(),
+}).superRefine((v, ctx) => {
+  const bad = (path: string, message: string) => ctx.addIssue({ code: 'custom', path: [path], message });
+  if (v.type === 'FLAT' && v.value < 100) bad('value', 'Give at least ₹1 off');
+  if (v.type === 'PERCENT' && (v.value < 1 || v.value > 90)) bad('value', 'Use 1 to 90 percent');
+  // Without this a small order could cost nothing.
+  if (v.type === 'FLAT' && v.minimumOrderInPaise <= v.value) bad('minimumOrderInPaise', 'Must be more than the discount');
+  if (v.startDate && v.endDate && v.startDate >= v.endDate) bad('endDate', 'Must be after the start');
+});
+
 // Cart, checkout and orders
 const quantity = z.number().int().min(1, 'Quantity must be at least 1').max(MAX_QUANTITY, `Maximum ${MAX_QUANTITY} per item`);
 export const cartItemBody = z.object({ productId: objectId, quantity: quantity.default(1) });
 export const cartQuantityBody = z.object({ quantity });
 export const cartReplaceBody = z.object({ items: z.array(z.object({ productId: objectId, quantity })).max(MAX_CART_LINES), merge: z.boolean().default(false) });
-export const checkoutPreviewBody = z.object({ addressId: objectId.optional() });
+export const checkoutPreviewBody = z.object({ addressId: objectId.optional(), couponCode: couponCode.optional() });
 export const placeOrderBody = z.object({
-  addressId: objectId, customerInstructions: optionalText(500), paymentMethod: z.literal('COD').default('COD'),
+  addressId: objectId, customerInstructions: optionalText(500), paymentMethod: z.literal('COD').default('COD'), couponCode: couponCode.optional(),
   /** The total the customer reviewed. Only compared with the server's own total, never charged. */
   expectedTotalInPaise: paise,
 });

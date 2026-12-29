@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { ApiError } from '@apna-mart/api-client';
-import type { CartDto, CartLineDto, ProductDto } from '@apna-mart/shared-types';
+import type { CartDto, CartLineDto, CouponDto, ProductDto } from '@apna-mart/shared-types';
 import { MAX_CART_LINES, MAX_QUANTITY } from '@apna-mart/validation';
 import { api } from './api';
 
@@ -13,6 +13,8 @@ interface State {
   pending: 'merge' | 'replace' | null;
   /** Names of products whose price changed since they were added. */
   repriced: string[];
+  /** Picked by the customer; the server decides at checkout whether it counts. */
+  coupon?: CouponDto;
   addressId?: string; note: string; welcomed: boolean;
 }
 let hydrated!: () => void;
@@ -76,7 +78,7 @@ export async function refreshGuestCart() {
 }
 
 export async function cartLogin() { signedIn = true; await syncCart(); }
-export function cartLogout() { signedIn = false; version++; clearTimeout(timer); set({ lines: [], pending: null, repriced: [], addressId: undefined, note: '' }); }
-export const cartOrdered = () => { version++; set({ lines: [], pending: null, repriced: [], note: '' }); };
+export function cartLogout() { signedIn = false; version++; clearTimeout(timer); set({ lines: [], pending: null, repriced: [], addressId: undefined, coupon: undefined, note: '' }); }
+export const cartOrdered = () => { version++; set({ lines: [], pending: null, repriced: [], coupon: undefined, note: '' }); };
 export const sellable = (lines: Line[]) => lines.filter((l) => l.available);
 export const countOf = (lines: Line[]) => sellable(lines).reduce((n, l) => n + l.quantity, 0);

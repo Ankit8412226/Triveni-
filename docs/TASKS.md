@@ -10,6 +10,7 @@
 - [ ] **Owner review of the admin panel and website**
 - [x] Phase 6: customer app (checked in a browser and as an Android bundle; still to check on a real phone: push, dialler, WhatsApp, keychain)
 - [x] Phase 7: delivery app (checked in a browser and as an Android bundle; still to check on a real phone: push, dialler, keychain)
+- [x] Coupons in the backend, admin, customer and delivery apps; new look and in-app alerts for the customer app
 - [ ] Phase 8: Docker, nginx, AWS and store-submission setup and guides
 
 ## Not yet tested against the real service

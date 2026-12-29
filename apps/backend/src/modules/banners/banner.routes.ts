@@ -4,6 +4,7 @@ import { ApiModule } from '../../utils/api-module';
 import { badRequest, notFound } from '../../utils/errors';
 import { audit } from '../audit/audit.model';
 import { CategoryModel } from '../categories/category.model';
+import { CouponModel } from '../coupons/coupon.model';
 import { ProductModel } from '../products/product.model';
 import { attach, release, requireUpload, reservedId } from '../uploads/upload.service';
 import { BannerModel, toBannerDto } from './banner.model';
@@ -11,7 +12,7 @@ import { BannerModel, toBannerDto } from './banner.model';
 /** Shared with admin notifications, which link to the same things. */
 export async function requireLinkTarget(linkType: BannerLinkType, linkId?: unknown): Promise<void> {
   if (linkType === 'NONE') return;
-  const found = linkId && (linkType === 'PRODUCT' ? await ProductModel.exists({ _id: linkId, archivedAt: null }) : await CategoryModel.exists({ _id: linkId, archivedAt: null }));
+  const found = linkId && (linkType === 'PRODUCT' ? await ProductModel.exists({ _id: linkId, archivedAt: null }) : linkType === 'COUPON' ? await CouponModel.exists({ _id: linkId, archivedAt: null }) : await CategoryModel.exists({ _id: linkId, archivedAt: null }));
   if (!found) throw badRequest('UNKNOWN_LINK', `Choose an existing ${linkType.toLowerCase()} to link to`);
 }
 

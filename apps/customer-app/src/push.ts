@@ -45,5 +45,5 @@ export function listenPush(onArrive: () => void, onTap: (data: PushData) => void
 export function linkTo(d: PushData): string | null {
   if (typeof d.orderId === 'string') return `/order/${d.orderId}`;
   if (typeof d.linkId !== 'string') return null;
-  return d.linkType === 'PRODUCT' ? `/product/${d.linkId}` : d.linkType === 'CATEGORY' ? `/products?categoryId=${d.linkId}` : null;
+  return d.linkType === 'PRODUCT' ? `/product/${d.linkId}` : d.linkType === 'CATEGORY' ? `/products?categoryId=${d.linkId}` : d.linkType === 'COUPON' ? `/offers?coupon=${d.linkId}` : null;
 }

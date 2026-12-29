@@ -54,6 +54,7 @@ export function buildReceipt(o: OrderDto, s: PublicSettingsDto): Promise<Buffer>
     rule();
     row('Subtotal', money(o.subtotalInPaise));
     row('Delivery', o.deliveryChargeInPaise ? money(o.deliveryChargeInPaise) : 'Free');
+    if (o.discountInPaise) row(`Coupon ${o.couponCode ?? ''}`, `- ${money(o.discountInPaise)}`);
     row('Total', money(o.totalAmountInPaise), true);
     write(`Cash on Delivery: ${o.paymentStatus === 'COLLECTED' ? 'paid' : 'not yet paid'}`, 9, false, COLORS.muted);
     doc.end();

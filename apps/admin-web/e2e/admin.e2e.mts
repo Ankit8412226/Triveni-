@@ -166,6 +166,14 @@ try {
     await button('Block').click(); await dialog.getByRole('button', { name: 'Block' }).click(); await toast('Customer updated'); await button('Unblock').click(); await dialog.getByRole('button', { name: 'Unblock' }).click(); await button('Block').waitFor();
     await button('Deletion request').click(); await dialog.getByRole('button', { name: 'Yes, record it' }).click(); await button('Erase personal data').waitFor();
   });
+  await step('makes a coupon and tells customers about it', async () => {
+    await p.goto(`${WEB}/coupons`); await p.getByText('No coupons yet').waitFor(); await button('Add coupon').click(); await dialog.getByLabel('Smallest order (₹)').fill('40'); await dialog.getByRole('button', { name: 'Add coupon' }).click();
+    await dialog.getByText('Use 3 to 20 letters and numbers, without spaces').waitFor(); await dialog.getByText('Must be more than the discount').waitFor();
+    await dialog.getByLabel('Code', { exact: true }).fill('welcome50'); await dialog.getByLabel('Title').fill('Welcome gift'); await dialog.getByLabel('Smallest order (₹)').fill('300'); await dialog.getByRole('switch', { name: 'First order only' }).click(); await shot('11-coupon-form'); await dialog.getByRole('button', { name: 'Add coupon' }).click();
+    await toast('Coupon added'); await p.getByText('WELCOME50').waitFor(); await p.getByText('₹50 off').waitFor(); await p.getByText('First order only').waitFor();
+    await button('Edit WELCOME50').click(); await dialog.getByLabel('Kind of discount').selectOption('PERCENT'); await dialog.getByLabel('Discount (%)').fill('10'); await dialog.getByLabel('Highest discount (₹)').fill('100'); await dialog.getByRole('button', { name: 'Save changes' }).click(); await p.getByText('10% off, up to ₹100').waitFor(); await shot('11-coupons');
+    await p.getByRole('link', { name: 'Tell customers' }).click(); await p.waitForFunction(() => [...document.querySelectorAll('textarea')].some((t) => t.value.includes('Use code WELCOME50 on orders of ₹300 or more'))); assert.equal(await p.getByLabel('When tapped, open').inputValue(), 'COUPON'); await shot('11-coupon-message');
+  });
   await step('sends an offer only after confirming', async () => {
     await p.goto(`${WEB}/notifications`); await p.getByLabel('Title').fill('Fresh tomatoes'); await p.getByLabel('Message').fill('Only ₹30 per kg today'); await button('Review and send').click(); await dialog.getByRole('button', { name: 'Send now' }).click(); await toast('Message is on its way'); await p.getByRole('row', { name: /Fresh tomatoes.*1 customers.*Done/ }).waitFor({ timeout: 20_000 }); await shot('12-notifications');
   });
@@ -179,7 +187,7 @@ try {
   });
   await step('fits a phone without sideways scrolling', async () => {
     await p.setViewportSize({ width: 375, height: 780 });
-    for (const x of ['', 'orders', 'products', 'categories', 'banners', 'customers', 'delivery', 'notifications', 'settings']) {
+    for (const x of ['', 'orders', 'products', 'categories', 'banners', 'coupons', 'customers', 'delivery', 'notifications', 'settings']) {
       await p.goto(`${WEB}/${x}`); await p.getByRole('heading', { level: 1 }).waitFor(); await p.waitForTimeout(500);
       const extra = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth); assert.ok(extra <= 0, `/${x} is ${extra}px too wide`);
       if (['', 'orders', 'products'].includes(x)) await shot(`14-phone-${x || 'dashboard'}`);

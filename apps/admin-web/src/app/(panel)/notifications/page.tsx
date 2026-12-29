@@ -1,18 +1,18 @@
 'use client';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Megaphone, Send } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { BANNER_LINK_TYPES, type CampaignDto } from '@apna-mart/shared-types';
-import { formatDateTime } from '@apna-mart/shared-utils';
+import { couponOffer, formatDateTime, formatPaise } from '@apna-mart/shared-utils';
 import { ImageUpload } from '@/components/image-upload';
 import { CustomerPicker, LinkPicker } from '@/components/link-picker';
 import { Button, Field, Input, Tabs, Textarea } from '@/components/ui/controls';
 import { Confirm } from '@/components/ui/dialog';
 import { Badge, Card, DataTable, Empty, Loaded, PageHeader, Pager } from '@/components/ui/display';
 import { api } from '@/lib/api';
-import { useAction, useFilters, usePage } from '@/lib/hooks';
+import { useAction, useCoupons, useFilters, usePage } from '@/lib/hooks';
 
 const schema = z.object({
   audience: z.enum(['ALL_OPTED_IN', 'CUSTOMER']), customerId: z.string().optional(), title: z.string().trim().min(1, 'Title is required').max(60), body: z.string().trim().min(1, 'Message is required').max(180),
@@ -31,6 +31,9 @@ export default function NotificationsPage() {
   const [ready, setReady] = useState<Values | null>(null);
   const { register, handleSubmit, setValue, watch, reset, formState: { errors } } = useForm<Values>({ resolver: zodResolver(schema), defaultValues: EMPTY });
   const v = watch();
+  // "Tell customers" on the Coupons page starts the message; the owner still reads and confirms it.
+  const wanted = f.get('coupon'), coupon = useCoupons().data?.find((c) => c.id === wanted);
+  useEffect(() => { if (coupon) reset({ ...EMPTY, title: `${couponOffer(coupon)} for you`.slice(0, 60), body: `Use code ${coupon.code}${coupon.minimumOrderInPaise ? ` on orders of ${formatPaise(coupon.minimumOrderInPaise)} or more` : ''}. ${coupon.title}`.slice(0, 180), linkType: 'COUPON', linkId: coupon.id }); }, [coupon, reset]);
   const send = useAction((x: Values) => api.post('/admin/notifications/send', { ...x, confirmBulk: x.audience === 'ALL_OPTED_IN' }), { success: 'Message is on its way', refresh: ['campaigns'], onDone: () => { setReady(null); setUrl(undefined); reset(EMPTY); } });
   return (
     <>

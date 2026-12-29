@@ -3,7 +3,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import type { CategoryDto, OrderStatus, UserDto } from '@apna-mart/shared-types';
+import type { AdminCouponDto, CategoryDto, OrderStatus, UserDto } from '@apna-mart/shared-types';
 import { api, messageOf } from './api';
 
 export function useDebounced<T>(value: T, ms = 350): T {
@@ -62,6 +62,8 @@ export function useAction<V = void, R = unknown>(fn: (v: V) => Promise<R>, opts:
 
 export const useMe = () => useQuery({ queryKey: ['me'], queryFn: () => api.get<UserDto>('/auth/me'), staleTime: 60_000, retry: false });
 export const useCategories = () => useQuery({ queryKey: ['categories'], queryFn: () => api.get<CategoryDto[]>('/admin/categories') });
+
+export const useCoupons = () => useQuery({ queryKey: ['coupons'], queryFn: () => api.get<AdminCouponDto[]>('/admin/coupons') });
 
 export interface OrderCounts { counts: Partial<Record<OrderStatus, number>>; latestNewOrderId: string | null; cancellationRequests: number }
 /** Checked every 10 seconds, also in a background tab: this is what makes new orders ring. */

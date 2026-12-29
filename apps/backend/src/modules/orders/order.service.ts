@@ -7,6 +7,7 @@ import { badRequest, conflict, isDuplicateKey, notFound } from '../../utils/erro
 import { pickAddress } from '../addresses/address.model';
 import { CartModel, getCart, readCart, replaceCart } from '../cart/cart.service';
 import { buildCheckout } from '../checkout/checkout.service';
+import { releaseCoupon, takeCoupon } from '../coupons/coupon.service';
 import { queueNotifications, type Message } from '../notifications/notification.service';
 import { sellableProducts } from '../products/product.service';
 import { ProductModel } from '../products/product.model';
@@ -43,12 +44,12 @@ async function messagesFor(o: StoredOrder, to: OrderStatus, actorRole: Role, ses
 }
 const queue = (eventId: string, drafts: Draft[], session: ClientSession) => queueNotifications(drafts.map((d) => ({ ...d, eventId })), session);
 
-export async function placeOrder(userId: string, key: string, input: { addressId: string; customerInstructions?: string; expectedTotalInPaise: number }) {
+export async function placeOrder(userId: string, key: string, input: { addressId: string; customerInstructions?: string; couponCode?: string; expectedTotalInPaise: number }) {
   const findExisting = () => OrderModel.findOne({ customerId: userId, idempotencyKey: key }).lean();
   const existing = await findExisting();
   if (existing) return toOrderDto(existing);
 
-  const { preview, address, revision } = await buildCheckout(userId, input.addressId);
+  const { preview, address, revision } = await buildCheckout(userId, input.addressId, input.couponCode);
   const blocked = preview.issues[0];
   if (blocked) {
     // A concurrent retry with the same key may have just emptied the cart by succeeding.
@@ -56,6 +57,7 @@ export async function placeOrder(userId: string, key: string, input: { addressId
     if (done) return toOrderDto(done);
     throw badRequest(blocked.code, blocked.message, preview);
   }
+  if (preview.couponError) throw badRequest('COUPON_INVALID', preview.couponError, preview);
   if (preview.totalAmountInPaise !== input.expectedTotalInPaise) throw conflict('PRICE_CHANGED', 'Prices have changed. Please review the new total.', preview);
 
   const products = await sellableProducts(preview.items.map((i) => i.productId));
@@ -64,10 +66,11 @@ export async function placeOrder(userId: string, key: string, input: { addressId
     const order = await inTransaction(async (session) => {
       const emptied = await CartModel.updateOne({ userId, revision }, { items: [], $inc: { revision: 1 } }, { session });
       if (!emptied.modifiedCount) throw conflict('CART_CHANGED', 'Your cart changed while ordering. Please review it.');
+      if (preview.coupon) await takeCoupon(preview.coupon.id, session);
       const [created] = await OrderModel.create([{
         orderNumber, customerId: userId, idempotencyKey: key, deliveryAddress: pickAddress(address!),
         items: preview.items.map((i) => ({ productId: i.productId, productName: i.name, productImageKey: products.get(i.productId)?.imageKey ?? 'missing', unit: i.unit, unitValue: i.unitValue, quantity: i.quantity, unitPriceInPaise: i.priceInPaise, totalPriceInPaise: i.lineTotalInPaise })),
-        subtotalInPaise: preview.subtotalInPaise, deliveryChargeInPaise: preview.deliveryChargeInPaise, totalAmountInPaise: preview.totalAmountInPaise,
+        subtotalInPaise: preview.subtotalInPaise, deliveryChargeInPaise: preview.deliveryChargeInPaise, discountInPaise: preview.discountInPaise, couponId: preview.coupon?.id, couponCode: preview.coupon?.code, totalAmountInPaise: preview.totalAmountInPaise,
         customerInstructions: input.customerInstructions, estimatedDeliveryMinutes: preview.estimatedDeliveryMinutes,
       }], { session });
       const [h] = await OrderStatusHistoryModel.create([{ orderId: created!._id, newStatus: 'PLACED', updatedBy: userId, updatedByRole: 'CUSTOMER' }], { session });
@@ -98,6 +101,7 @@ export async function transition(orderId: string | Types.ObjectId, to: OrderStat
     const updated = await OrderModel.findOneAndUpdate({ ...scope, status: current.status }, { $set: { ...opts.set, status: to }, ...(opts.unset?.length && { $unset: Object.fromEntries(opts.unset.map((k) => [k, 1])) }) }, { session, returnDocument: 'after' }).lean();
     if (!updated) throw conflict('ORDER_CHANGED', 'This order was just updated. Refresh and try again.');
     const [h] = await OrderStatusHistoryModel.create([{ orderId, previousStatus: current.status, newStatus: to, updatedBy: actor.id, updatedByRole: actor.role, reason: opts.reason }], { session });
+    if ((to === 'CANCELLED' || to === 'REJECTED') && updated.couponId) await releaseCoupon(updated.couponId, session);
     if (to === 'CANCELLED') await CancellationRequestModel.updateOne({ orderId, status: 'PENDING' }, { status: 'APPROVED', resolvedAt: new Date(), resolvedBy: actor.id }, { session });
     if (to === 'OUT_FOR_DELIVERY') await CancellationRequestModel.updateOne({ orderId, status: 'PENDING' }, { status: 'DECLINED', note: 'The order is already out for delivery', resolvedAt: new Date(), resolvedBy: actor.id }, { session });
     await queue(String(h!._id), await messagesFor(updated as StoredOrder, to, actor.role, session), session);

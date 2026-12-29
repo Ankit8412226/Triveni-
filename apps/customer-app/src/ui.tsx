@@ -9,6 +9,7 @@ import { STATUS_COLORS } from '@apna-mart/shared-utils';
 import { messageOf } from './api';
 
 export const C = { primary: '#15803D', dark: '#14532D', ink: '#17251B', muted: '#526157', danger: '#DC2626', accent: '#FFB703' };
+export const SHADOW = { shadowColor: '#14532D', shadowOpacity: 0.07, shadowRadius: 10, shadowOffset: { width: 0, height: 3 }, elevation: 2 };
 type W = 'regular' | 'medium' | 'semi' | 'bold';
 const FONT = { regular: 'font-regular', medium: 'font-medium', semi: 'font-semi', bold: 'font-bold' };
 /** Android needs one font family per weight, so weight is a prop and not a style. */
@@ -24,10 +25,10 @@ export function Button({ title, icon: Icon, onPress, kind = 'primary', loading, 
     </Pressable>
   );
 }
-export const IconButton = ({ icon: Icon, label, onPress, color = C.ink, children, className = '' }: { icon: LucideIcon; label: string; onPress: () => void; color?: string; children?: ReactNode; className?: string }) => <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} className={`size-12 items-center justify-center rounded-full active:bg-light ${className}`}><Icon color={color} size={23} />{children}</Pressable>;
-export const Link = ({ title, onPress, label }: { title: string; onPress: () => void; label?: string }) => <Pressable accessibilityRole="button" accessibilityLabel={label ?? title} onPress={onPress} hitSlop={6} className="min-h-11 justify-center px-1 active:opacity-60"><T w="semi" className="text-sm text-primary">{title}</T></Pressable>;
+export const IconButton = ({ icon: Icon, label, onPress, color = C.ink, children, onDark }: { icon: LucideIcon; label: string; onPress: () => void; color?: string; children?: ReactNode; onDark?: boolean }) => <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} className={`size-12 items-center justify-center rounded-full ${onDark ? 'active:bg-white/20' : 'active:bg-light'}`}><Icon color={onDark ? '#fff' : color} size={23} />{children}</Pressable>;
+export const Link = ({ title, onPress, label, onDark }: { title: string; onPress: () => void; label?: string; onDark?: boolean }) => <Pressable accessibilityRole="button" accessibilityLabel={label ?? title} onPress={onPress} hitSlop={6} className="min-h-11 justify-center px-1 active:opacity-60"><T w="semi" className={`text-sm ${onDark ? 'text-white' : 'text-primary'}`}>{title}</T></Pressable>;
 /** Two classes for the same property do not override each other reliably, so a default is dropped when one is given. */
-export const Card = ({ children, className = '' }: { children: ReactNode; className?: string }) => <View className={`rounded-2xl border ${/\bborder-/.test(className) ? '' : 'border-line'} ${/\bbg-/.test(className) ? '' : 'bg-white'} ${/\bp-\d/.test(className) ? '' : 'p-4'} ${className}`}>{children}</View>;
+export const Card = ({ children, className = '' }: { children: ReactNode; className?: string }) => <View style={SHADOW} className={`rounded-2xl ${/\bborder-/.test(className) ? 'border' : ''} ${/\bbg-/.test(className) ? '' : 'bg-white'} ${/\bp-\d/.test(className) ? '' : 'p-4'} ${className}`}>{children}</View>;
 export const Row = ({ icon: Icon, title, text, onPress, danger }: { icon: LucideIcon; title: string; text?: string; onPress: () => void; danger?: boolean }) => (
   <Pressable accessibilityRole="button" accessibilityLabel={title} onPress={onPress} className="min-h-16 flex-row items-center gap-4 px-4 py-3 active:bg-light"><View className={`size-10 items-center justify-center rounded-full ${danger ? 'bg-red-50' : 'bg-light'}`}><Icon color={danger ? C.danger : C.primary} size={20} /></View><View className="flex-1"><T w="medium" className={danger ? 'text-danger' : ''}>{title}</T>{!!text && <T className="text-sm text-muted">{text}</T>}</View><ChevronRight color={C.muted} size={20} /></Pressable>
 );
@@ -58,7 +59,12 @@ export const Notice = ({ children }: { children: ReactNode }) => <View accessibi
 export function useBack() { const router = useRouter(); return () => (router.canGoBack() ? router.back() : router.replace('/')); }
 export function Header({ title, children }: { title: string; children?: ReactNode }) {
   const back = useBack(), { top } = useSafeAreaInsets();
-  return <View className="flex-row items-center gap-1 border-b border-line bg-white px-2 pb-1.5" style={{ paddingTop: top + 6 }}><IconButton icon={ArrowLeft} label="Go back" onPress={back} /><T w="bold" accessibilityRole="header" numberOfLines={1} className="flex-1 text-lg">{title}</T>{children}</View>;
+  return <View className="z-10 flex-row items-center gap-1 rounded-b-3xl bg-dark px-2 pb-2.5" style={{ paddingTop: top + 6 }}><IconButton onDark icon={ArrowLeft} label="Go back" onPress={back} /><T w="bold" accessibilityRole="header" numberOfLines={1} className="flex-1 text-lg text-white">{title}</T>{children}</View>;
+}
+/** Top of the main tabs. */
+export function TabHeader({ title, text, children }: { title: string; text?: string; children?: ReactNode }) {
+  const { top } = useSafeAreaInsets();
+  return <View className="z-10 rounded-b-3xl bg-dark pb-4" style={{ paddingTop: top + 12 }}><View className="min-h-12 w-full max-w-[1100px] flex-row items-center gap-2 self-center pl-5 pr-3"><View className="flex-1"><T w="bold" accessibilityRole="header" className="text-2xl text-white">{title}</T>{!!text && <T className="text-sm text-white/80">{text}</T>}</View>{children}</View></View>;
 }
 /** Scrolling page that keeps the focused field above the keyboard, with an optional bar fixed at the bottom. */
 export function Page({ children, footer, refreshControl }: { children: ReactNode; footer?: ReactNode; refreshControl?: React.ComponentProps<typeof ScrollView>['refreshControl'] }) {

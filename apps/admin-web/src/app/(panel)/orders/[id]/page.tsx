@@ -18,7 +18,7 @@ const WHO = { ADMIN: 'Store', CUSTOMER: 'Customer', DELIVERY_PERSON: 'Delivery p
 const lines = (a: OrderDto['deliveryAddress']) => [`${a.houseNumber}, ${a.street}`, a.locality, a.landmark && `Near ${a.landmark}`, a.village, `${a.city}, ${a.state} ${a.pincode}`].filter(Boolean) as string[];
 
 function Totals({ o }: { o: OrderDto }) {
-  return <dl className="space-y-1.5 text-sm">{[['Subtotal', formatPaise(o.subtotalInPaise)], ['Delivery', o.deliveryChargeInPaise ? formatPaise(o.deliveryChargeInPaise) : 'Free']].map(([k, v]) => <div key={k} className="flex justify-between"><dt className="text-muted">{k}</dt><dd>{v}</dd></div>)}<div className="flex justify-between border-t border-line pt-2 text-base font-semibold"><dt>Total</dt><dd>{formatPaise(o.totalAmountInPaise)}</dd></div></dl>;
+  return <dl className="space-y-1.5 text-sm">{[['Subtotal', formatPaise(o.subtotalInPaise)], ['Delivery', o.deliveryChargeInPaise ? formatPaise(o.deliveryChargeInPaise) : 'Free'], ...(o.discountInPaise ? [[`Coupon ${o.couponCode ?? ''}`, `- ${formatPaise(o.discountInPaise)}`]] : [])].map(([k, v]) => <div key={k} className="flex justify-between"><dt className="text-muted">{k}</dt><dd>{v}</dd></div>)}<div className="flex justify-between border-t border-line pt-2 text-base font-semibold"><dt>Total</dt><dd>{formatPaise(o.totalAmountInPaise)}</dd></div></dl>;
 }
 
 function DeliveryNote({ order }: { order: Order }) {

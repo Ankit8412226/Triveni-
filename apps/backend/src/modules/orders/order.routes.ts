@@ -76,10 +76,10 @@ export const adminOrderModule = new ApiModule('/admin/orders', 'Admin: orders')
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
     res.setHeader('Content-Disposition', `attachment; filename="orders-${istDateKey()}.csv"`);
     // The byte order mark makes Excel read Hindi text correctly.
-    res.write(`\uFEFF${['Order ID', 'Date', 'Customer', 'Phone', 'Address', 'Items', 'Subtotal', 'Delivery', 'Total', 'Payment', 'Status', 'Reason'].map(csvCell).join(',')}\r\n`);
+    res.write(`\uFEFF${['Order ID', 'Date', 'Customer', 'Phone', 'Address', 'Items', 'Subtotal', 'Delivery', 'Discount', 'Coupon', 'Total', 'Payment', 'Status', 'Reason'].map(csvCell).join(',')}\r\n`);
     for await (const o of cursor) {
       const a = o.deliveryAddress;
-      const row = [o.orderNumber, formatDateTime(o.createdAt), a.fullName, a.phone, [a.houseNumber, a.street, a.locality, a.landmark, a.village, a.city, a.pincode].filter(Boolean).join(', '), o.items.map((i) => `${i.productName} x${i.quantity}`).join('; '), o.subtotalInPaise / 100, o.deliveryChargeInPaise / 100, o.totalAmountInPaise / 100, o.paymentStatus, ORDER_STATUS_LABELS[o.status], o.cancellationReason ?? o.rejectionReason ?? o.failureReason];
+      const row = [o.orderNumber, formatDateTime(o.createdAt), a.fullName, a.phone, [a.houseNumber, a.street, a.locality, a.landmark, a.village, a.city, a.pincode].filter(Boolean).join(', '), o.items.map((i) => `${i.productName} x${i.quantity}`).join('; '), o.subtotalInPaise / 100, o.deliveryChargeInPaise / 100, (o.discountInPaise ?? 0) / 100, o.couponCode, o.totalAmountInPaise / 100, o.paymentStatus, ORDER_STATUS_LABELS[o.status], o.cancellationReason ?? o.rejectionReason ?? o.failureReason];
       if (!res.write(`${row.map(csvCell).join(',')}\r\n`)) await new Promise<void>((r) => { res.once('drain', r); res.once('close', r); });
       if (res.destroyed) break;
     }

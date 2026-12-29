@@ -5,7 +5,8 @@ Apna Mart is the ordering platform for one grocery store run by Triveni Enterpri
 ## In scope
 - Browse without login; an account is required to place an order.
 - Catalog, banners, cart, manual addresses, checkout with Cash on Delivery, order tracking, reorder.
-- Admin: catalog, banners, orders, customers, delivery person, notifications, settings, dashboard.
+- Coupons (added at the owner's request): rupees off, percent off or free delivery, with a smallest order, limits and dates.
+- Admin: catalog, banners, coupons, orders, customers, delivery person, notifications, settings, dashboard.
 - Delivery: assigned orders, pickup, delivery with cash confirmation, failure reasons, history.
 
 ## Never in scope
